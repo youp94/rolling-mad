@@ -7,6 +7,7 @@
 #include <memory>
 #include <stdexcept>
 #include <vector>
+#include <type_traits>
 
 namespace rolling_mad {
 
@@ -146,22 +147,36 @@ public:
     }
 };
 
-class SortedState {
-    std::vector<Sample> a_;
-    int split_, radius_ = 0;
+// Integer subtraction uses the unsigned domain so opposite int64 endpoints are safe.
+template<class T> struct Distance {
+    using type = typename std::make_unsigned<T>::type;
+    static type between(T high, T low) { return static_cast<type>(high) - static_cast<type>(low); }
+};
+template<> struct Distance<double> {
+    using type = double;
+    static double between(double high, double low) { return high - low; }
+};
+
+template<class T>
+class OrderedSamples {
+    using D = typename Distance<T>::type;
+    std::vector<T> a_;
+    int split_;
+    D radius_{};
 
     void update_radius() {
-        const int mid = static_cast<int>(a_.size()) / 2, k = mid + 1, m = a_[mid];
+        const int mid = static_cast<int>(a_.size()) / 2, k = mid + 1;
+        const T m = a_[mid];
         // Merge two implicit increasing lists of distances. The center belongs to the left.
-        auto left = [&](int i){ return m - a_[mid-i]; };
-        auto right = [&](int i){ return a_[mid+i+1] - m; };
+        auto left = [&](int i){ return Distance<T>::between(m, a_[mid-i]); };
+        auto right = [&](int i){ return Distance<T>::between(a_[mid+i+1], m); };
         int lo = 1, hi = k, i = split_;
         for (;;) {
             int j = k-i;
             if (j < mid && left(i-1) > right(j)) hi = i-1;
             else if (j > 0 && i < k && right(j-1) > left(i)) lo = i+1;
             else {
-                radius_ = std::max(left(i-1), j ? right(j-1) : -1);
+                radius_ = j ? std::max(left(i-1), right(j-1)) : left(i-1);
                 split_ = i;
                 return;
             }
@@ -171,13 +186,13 @@ class SortedState {
         }
     }
 public:
-    explicit SortedState(const std::vector<Sample>& samples)
+    explicit OrderedSamples(const std::vector<T>& samples)
         : a_(samples), split_(static_cast<int>(samples.size())/4+1) {
         std::sort(a_.begin(),a_.end());
         update_radius();
     }
-    Radius value() const { return static_cast<Radius>(radius_); }
-    void replace(Sample old_value, Sample new_value) {
+    D value() const { return radius_; }
+    void replace(T old_value, T new_value) {
         // Shift only the values strictly between the two insertion positions.
         if (old_value < new_value) {
             auto pos = std::upper_bound(a_.begin(), a_.end(), old_value) - 1;
@@ -193,6 +208,8 @@ public:
         update_radius();
     }
 };
+
+using SortedState = OrderedSamples<Sample>;
 
 enum class Mode { automatic, sorted, counted };
 

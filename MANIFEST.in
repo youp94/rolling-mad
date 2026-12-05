@@ -1,0 +1,2 @@
+include rolling_mad.hpp
+include test_package.py

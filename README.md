@@ -1,10 +1,44 @@
 # Exact rolling median absolute deviation
 
-A dependency-free C++17 streaming implementation for signed 16-bit integer observations. It emits the unscaled median absolute deviation for each complete trailing window of fixed odd width. An input of N samples produces max(0, N − W + 1) outputs. Duplicate readings and negative values retain their usual statistical meaning. Windows are measured in samples. For timestamped telemetry, feed samples in time order.
+A C++17 implementation and Python package for calculating exact rolling MAD on numeric streams. The original optimized kernel targets signed 16-bit observations. It emits the unscaled median absolute deviation for each complete trailing window of fixed odd width. An input of N samples produces max(0, N − W + 1) outputs. Duplicate readings and negative values retain their usual statistical meaning. Windows are measured in samples. For timestamped telemetry, feed samples in time order.
 
 [Read the first-draft technical note (PDF)](rolling-mad-draft.pdf)
 
-## Use
+## Python package
+
+Install from the repository with CPython 3.9+ and a C++17 compiler:
+
+```sh
+python -m pip install .
+```
+
+In a different project, you can install directly from this private GitHub repository using an SSH key with read access:
+
+```sh
+python -m pip install "rolling-mad @ git+ssh://git@github.com/youp94/rolling-mad.git"
+```
+
+```python
+from rolling_mad import RollingMAD, rolling_mad
+
+print(rolling_mad([20, 21, 80, 22, 19, 23, 40], 5))  # [1, 1, 4]
+
+window = RollingMAD(3, dtype="float64")
+print(window.extend([1.0, 1.5]))  # []
+print(window.push(2.0))           # 0.5
+print(window.extend([2.5, 3.0]))  # [0.5, 0.5]
+```
+
+| dtype | Accepted measurements | Implementation |
+|---|---|---|
+| `auto` (default) | First integer selects int64; first floating-point value selects float64. The choice stays fixed. | Ordered samples |
+| `int16` | Integers from −32,768 to 32,767 | Original adaptive counted/sorted implementation |
+| `int64` | Signed 64-bit integers | Ordered samples with overflow-safe distance arithmetic |
+| `float64` | Finite binary64 numbers; integer inputs convert to binary64 | Ordered samples using floating-point arithmetic |
+
+Use explicit `float64` for mixed integer/float streams. Conversion to binary64 can round large integers; choose `int64` to preserve all integer precision. None, NaN, infinity and Python booleans are rejected. Widths are positive odd sample counts. Only completed windows produce outputs, and `push` returns None during warm-up. Each series needs its own instance. Valid values preceding an invalid one in an `extend` call remain consumed. Results are unscaled MADs, expressed in the input unit. The Python package has no third-party runtime dependencies. Historical speedups below apply only to the native 16-bit C++ benchmark.
+
+## C++ use
 
 Build and run the command-line utility.
 
