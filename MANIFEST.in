@@ -1,2 +1,3 @@
 include rolling_mad.hpp
-include test_package.py
+include src/native/ordered_window.hpp
+include tests/test_package.py

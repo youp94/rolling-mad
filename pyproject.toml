@@ -16,4 +16,5 @@ Documentation = "https://rolling-mad.readthedocs.io/en/latest/"
 Repository = "https://github.com/youp94/rolling-mad"
 
 [tool.setuptools]
+package-dir = {"" = "src"}
 py-modules = ["rolling_mad"]

@@ -1,7 +1,16 @@
 import sys
+
 from setuptools import Extension, setup
 
-flags = ["/std:c++17", "/O2"] if sys.platform == "win32" else ["-std=c++17", "-O3"]
-setup(ext_modules=[Extension("_rolling_mad", sources=["_rolling_mad.cpp"],
-                             depends=["rolling_mad.hpp"], language="c++",
-                             extra_compile_args=flags)])
+compile_args = ["/std:c++17", "/O2"] if sys.platform == "win32" else ["-std=c++17", "-O3"]
+
+extension = Extension(
+    "_rolling_mad",
+    sources=["src/native/bindings.cpp"],
+    include_dirs=["."],
+    depends=["rolling_mad.hpp", "src/native/ordered_window.hpp"],
+    language="c++",
+    extra_compile_args=compile_args,
+)
+
+setup(ext_modules=[extension])
