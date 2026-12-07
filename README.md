@@ -14,7 +14,7 @@ python -m pip install .
 ```
 
 The installation command for the PyPI release is `python -m pip install rolling-mad`.
-See the [usage guide](https://github.com/youp94/rolling-mad/blob/main/docs/index.md) for the streaming example and API reference.
+See the [usage guide](https://rolling-mad.readthedocs.io/en/latest/) for the streaming example and API reference.
 The source is licensed under [Apache-2.0](https://github.com/youp94/rolling-mad/blob/main/LICENSE).
 
 ```python

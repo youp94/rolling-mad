@@ -12,6 +12,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.9"
 
 [project.urls]
+Documentation = "https://rolling-mad.readthedocs.io/en/latest/"
 Repository = "https://github.com/youp94/rolling-mad"
 
 [tool.setuptools]
