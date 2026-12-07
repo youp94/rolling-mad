@@ -82,7 +82,12 @@ PyObject* accept(State& s, PyObject* item) {
         double radius;
         if (std::get<2>(s).push(x, radius)) return PyFloat_FromDouble(radius);
     } else {
-        long long x = PyLong_AsLongLong(item);  // Also accepts integer-index protocol.
+        // CPython 3.9 also accepts __int__ here, which can truncate floats.
+        if (!PyIndex_Check(item)) {
+            PyErr_SetString(PyExc_TypeError, "integer measurements must support __index__");
+            return nullptr;
+        }
+        long long x = PyLong_AsLongLong(item);
         if (x == -1 && PyErr_Occurred()) return nullptr;
         if (s.index() == 0) {
             if (x < -32768 || x > 32767) {
