@@ -32,7 +32,7 @@ jobs:
       - run: python -m build --sdist
       - run: python -m twine check --strict dist/*
       - run: python -m pip install dist/*.tar.gz
-      - run: python -I test_package.py
+      - run: python -I tests/test_package.py
       - uses: actions/upload-artifact@v4
         with:
           name: dist-source
@@ -50,7 +50,7 @@ jobs:
         env:
           CIBW_BUILD: 'cp39-* cp310-* cp311-* cp312-* cp313-* cp314-*'
           CIBW_SKIP: '*-musllinux* *-win32 *-manylinux_i686'
-          CIBW_TEST_COMMAND: 'python -I "{project}/test_package.py"'
+          CIBW_TEST_COMMAND: 'python -I "{project}/tests/test_package.py"'
       - uses: actions/upload-artifact@v4
         with:
           name: dist-${{ matrix.os }}
