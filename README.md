@@ -2,21 +2,20 @@
 
 A C++17 implementation and Python package for calculating exact rolling MAD on numeric streams. The original optimized kernel targets signed 16-bit observations. It emits the unscaled median absolute deviation for each complete trailing window of fixed odd width. An input of N samples produces max(0, N − W + 1) outputs. Duplicate readings and negative values retain their usual statistical meaning. Windows are measured in samples. For timestamped telemetry, feed samples in time order.
 
-[Read the first-draft technical note (PDF)](rolling-mad-draft.pdf)
+[Read the first-draft technical note (PDF)](https://github.com/youp94/rolling-mad/blob/main/rolling-mad-draft.pdf)
 
 ## Python package
 
-Install from the repository with CPython 3.9+ and a C++17 compiler:
+The distribution is named `rolling-mad` and the Python module is `rolling_mad`.
+To build from a source checkout, use CPython 3.9+ and a C++17 compiler.
 
 ```sh
 python -m pip install .
 ```
 
-In a different project, you can install directly from this private GitHub repository using an SSH key with read access:
-
-```sh
-python -m pip install "rolling-mad @ git+ssh://git@github.com/youp94/rolling-mad.git"
-```
+The installation command for the PyPI release is `python -m pip install rolling-mad`.
+See the [usage guide](https://github.com/youp94/rolling-mad/blob/main/docs/index.md) for the streaming example and API reference.
+The source is licensed under [Apache-2.0](https://github.com/youp94/rolling-mad/blob/main/LICENSE).
 
 ```python
 from rolling_mad import RollingMAD, rolling_mad
