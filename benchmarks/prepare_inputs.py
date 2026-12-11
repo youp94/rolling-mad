@@ -8,13 +8,13 @@ import struct
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+DATA = Path(__file__).resolve().parent / "data"
 
 
 def prepare(out):
     out.mkdir(exist_ok=True, parents=True)
     for label in ("sqlite_latency", "sqlite_bursts"):
-        with gzip.open(ROOT / (label + ".csv.gz"), "rt") as f:
+        with gzip.open(DATA / (label + ".csv.gz"), "rt") as f:
             ticks = [int(row["latency_ns"]) // 100 for row in csv.DictReader(f)]
         # Fail explicitly if a new trace is outside the supported sample domain.
         (out / (label + ".i16")).write_bytes(struct.pack(f"<{len(ticks)}h", *ticks))

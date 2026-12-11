@@ -50,8 +50,36 @@ Once the window fills, each new observation replaces the oldest. Five observatio
 
 Handle missing samples before calling the package. It rejects `None`, booleans, NaN and infinity. A MAD of zero is valid, for example when most values in a window are identical.
 
+## C++ use
+
+Build and run the command-line utility.
+
+```sh
+mkdir -p build
+g++ -O3 -std=c++17 -I. tools/mad_cli.cpp -o build/mad_cli
+printf '20\n21\n80\n22\n24\n' | ./build/mad_cli 3
+```
+
+It prints 1, 1, and 2 on separate lines. Each input integer is one sample. Fractional observations must first be given an explicit integer unit by the caller. Even widths, missing samples, and duration-based windows need separate API semantics.
+
+Include the header directly in a pipeline for sample-at-a-time processing.
+
+```cpp
+#include "rolling_mad.hpp"
+
+rolling_mad::Window window(1023);
+rolling_mad::Radius deviation;
+for (std::int16_t x : samples) {
+    if (window.push(x, deviation)) {
+        consume(deviation);
+    }
+}
+```
+
+The batch entry point is `rolling_mad::compute(samples, width)`. To force one implementation, use `compute(samples, width, Mode::sorted)` or `Window(width, Mode::counted)` with the mode from the rolling_mad namespace. The default is automatic.
+
 ## Performance and reproducibility
 
 On a held-out trace of 100,000 SQLite query timings converted to signed 16-bit values, the native kernel took **2.51 ms** at window size 1,023. The faster of the two native baselines took **7.16 ms** on the same inputs. Those timings measure the C++ calculation. Python integration and database execution require separate measurement.
 
-The [repository](https://github.com/youp94/rolling-mad) contains the reproduction commands, reference implementations and raw results. The [technical note](https://github.com/youp94/rolling-mad/blob/main/rolling-mad-draft.pdf) explains the algorithm.
+The [benchmark guide](https://github.com/youp94/rolling-mad/tree/main/benchmarks) contains the reproduction commands, reference implementations and recorded results. The [technical note](https://github.com/youp94/rolling-mad/blob/main/rolling-mad-draft.pdf) explains the algorithm.
