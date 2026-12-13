@@ -1,3 +1,4 @@
+import copy
 import itertools
 import math
 import random
@@ -85,6 +86,15 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(win.push(5), 0)
         self.assertIsInstance(win.push(3), int)
         self.assertEqual(rolling_mad([1, 2.5, 4], 3, dtype="float64"), [1.5])
+
+    def test_copy_and_large_window(self):
+        win = RollingMAD(3)
+        win.push(1)
+        for copier in (copy.copy, copy.deepcopy):
+            with self.assertRaises(TypeError):
+                copier(win)
+        # The int16 buffer grows with the samples, not the declared width.
+        self.assertIsNone(RollingMAD(2**31 - 1, dtype="int16").push(1))
 
 
 if __name__ == "__main__":
