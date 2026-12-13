@@ -3,7 +3,7 @@ import operator
 
 import _rolling_mad
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["RollingMAD", "rolling_mad"]
 
 
