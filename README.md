@@ -23,7 +23,7 @@ assert window.push(2.0) == 0.5
 assert window.extend([2.5, 3.0]) == [0.5, 0.5]
 ```
 
-Choose a positive odd window size in samples. Use one window per independent series. The default infers the numeric type from the first sample. Choose `int16` explicitly for the optimized signed 16-bit implementation or `float64` for mixed integer and floating-point samples.
+Choose a positive odd window size in samples. Use one window per independent series. The default infers the numeric type from the first sample. Choose `float64` for mixed integer and floating-point samples. The published speedups apply only to `int16`, which you must choose explicitly; it accepts integers from −32,768 to 32,767, so scale values such as latencies to an integer unit first. The default `int64` and `float64` types use a sorted window, whose cost per sample grows with the window size: on 100,000 samples with a window of 16,383, Python took about 40 ms with `int64` against 4.5 ms with `int16`.
 
 [Documentation and API reference](https://rolling-mad.readthedocs.io/en/latest/) · [PyPI](https://pypi.org/project/rolling-mad/) · [Apache-2.0 license](https://github.com/youp94/rolling-mad/blob/main/LICENSE)
 
