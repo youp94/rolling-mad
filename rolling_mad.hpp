@@ -218,7 +218,7 @@ class Window {
     int width_;
     Mode mode_;
     std::vector<Sample> ring_;
-    int next_ = 0, used_ = 0;
+    int next_ = 0;
     long long until_check_ = 0;
     std::unique_ptr<SortedState> sorted_;
     std::unique_ptr<CountState> counted_;
@@ -250,16 +250,22 @@ class Window {
 public:
     explicit Window(int width, Mode mode=Mode::automatic) : width_(width), mode_(mode) {
         if (width <= 0 || width % 2 == 0) throw std::invalid_argument("window width must be positive and odd");
-        ring_.resize(width_);
     }
     bool push(Sample value, Radius &answer) {
-        const Sample old_value = ring_[next_];
-        ring_[next_] = value;
-        if (++next_ == width_) next_ = 0;
-        if (used_ < width_) {
-            if (++used_ < width_) return false;
-            choose_state();
+        // Grow during warm-up so memory follows the samples actually received.
+        if (ring_.size() < static_cast<std::size_t>(width_)) {
+            ring_.push_back(value);
+            if (ring_.size() < static_cast<std::size_t>(width_)) return false;
+            try {
+                choose_state();
+            } catch (...) {
+                ring_.pop_back();
+                throw;
+            }
         } else {
+            const Sample old_value = ring_[next_];
+            ring_[next_] = value;
+            if (++next_ == width_) next_ = 0;
             if (old_value != value) {
                 if (counted_) counted_->replace(old_value, value);
                 else sorted_->replace(old_value, value);
