@@ -48,7 +48,17 @@ Once the window fills, each new observation replaces the oldest. Five observatio
 | `int64` | Signed 64-bit integers. Integer inputs and distances retain their integer precision. |
 | `float64` | Finite numbers convertible to binary64. Use for mixed integer and floating-point streams. Large integers may round. |
 
+Each instance owns one stream. Copying a `RollingMAD` instance with either `copy.copy` or `copy.deepcopy` raises `TypeError`. Create a new instance for another series.
+
 Handle missing samples before calling the package. It rejects `None`, booleans, NaN and infinity. A MAD of zero is valid, for example when most values in a window are identical.
+
+## Practical applications
+
+- Network monitoring: keep one window per host, endpoint or probe, with integer latency units that fit the selected dtype.
+- Data pipelines: keep one window per stage and feed batches in arrival order. Use `int64` for large integer durations.
+- Sensor monitoring: use `float64` for fractional readings, and retain the original measurement units.
+
+The MAD indicates local variation and can support robust monitoring thresholds. It is not an anomaly classifier by itself. See the [runnable streaming examples](https://github.com/youp94/rolling-mad/blob/main/examples/streaming.py).
 
 ## C++ use
 
