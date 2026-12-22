@@ -32,6 +32,9 @@ class RollingMAD:
         # A shallow copy would share the native window with the original.
         raise TypeError("RollingMAD instances cannot be copied")
 
+    def __deepcopy__(self, memo):
+        raise TypeError("RollingMAD instances cannot be copied")
+
     def _start(self, value):
         kind = self._dtype
         if kind == "auto":
