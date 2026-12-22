@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1 (unreleased)
+## 0.1.1 (2026-12-22)
 
 - Grow the int16 buffer during warm-up to avoid allocating the full declared window upfront.
 - Reject shallow and deep copies of streaming instances consistently.
@@ -15,3 +15,4 @@
 - Initial public release of the exact unscaled rolling MAD Python and C++ implementations.
 - Supports positive odd sample-count windows, a streaming API and a batch API.
 - Includes a bounded-domain optimization for signed 16-bit samples, with integer and floating-point support through the Python API.
+
