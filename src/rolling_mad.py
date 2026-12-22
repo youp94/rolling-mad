@@ -3,7 +3,7 @@ import operator
 
 import _rolling_mad
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 __all__ = ["RollingMAD", "rolling_mad"]
 
 
@@ -27,6 +27,13 @@ class RollingMAD:
         self._width = width
         self._dtype = dtype
         self._state = None
+
+    def __copy__(self):
+        # A shallow copy would share the native window with the original.
+        raise TypeError("RollingMAD instances cannot be copied")
+
+    def __deepcopy__(self, memo):
+        raise TypeError("RollingMAD instances cannot be copied")
 
     def _start(self, value):
         kind = self._dtype

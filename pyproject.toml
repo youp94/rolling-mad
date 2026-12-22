@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rolling-mad"
-version = "0.1.0"
+version = "0.1.1"
 description = "Exact unscaled rolling median absolute deviation for integer and floating-point streams"
 readme = "README.md"
 license = "Apache-2.0"

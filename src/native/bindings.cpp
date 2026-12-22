@@ -76,7 +76,7 @@ PyObject* push_sample(State& state, PyObject* item) {
     } else {
         // CPython 3.9 also accepts __int__ here, which can truncate floats.
         if (!PyIndex_Check(item)) {
-            PyErr_SetString(PyExc_TypeError, "integer measurements must support __index__");
+            PyErr_SetString(PyExc_TypeError, "integer measurements must support __index__; use dtype='float64' for non-integer values");
             return nullptr;
         }
         long long x = PyLong_AsLongLong(item);

@@ -42,6 +42,17 @@ The pilot used sqlite_latency, uniform random data and the spoken front-left cha
 
 These are batch times for the same 100,000 readings. Each width produces a different number of full windows. Compare within rows. Very small timing differences can vary between runs and machines.
 
+![Native int16 speedups](held_out_speedups.svg)
+
+## Performance regression check
+
+CI runs the bundled held-out trace using the same timed native implementations and compares results for correctness. It checks the median of the optimized-to-faster-baseline ratios at widths 1,023, 8,191 and 16,383. The default limit is 1.25, a deliberately generous smoke-test threshold for shared runners. It detects large slowdowns without hardcoding millisecond targets. A failure should be investigated on a quiet, reproducible host before concluding the algorithm regressed.
+
+```sh
+./build/bench build/inputs/sqlite_bursts.i16 > build/performance.csv
+python benchmarks/check_performance.py build/performance.csv
+```
+
 ## Verification and external comparison
 
 All outputs of all three timed implementations were compared on every benchmark run. Separately, `tests/verify.cpp` uses an independent full-sort oracle on 184,900 windows. It checks the automatic and both forced modes, duplicates, endpoint values, empty/short streams, invalid widths and changes in distribution. AddressSanitizer and UndefinedBehaviorSanitizer were run with leak detection disabled because LeakSanitizer cannot run under ptrace in the benchmark environment.

@@ -1,3 +1,4 @@
+import copy
 import itertools
 import math
 import random
@@ -85,6 +86,18 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(win.push(5), 0)
         self.assertIsInstance(win.push(3), int)
         self.assertEqual(rolling_mad([1, 2.5, 4], 3, dtype="float64"), [1.5])
+
+    def test_copy_and_large_window(self):
+        for dtype in ("auto", "int16", "int64", "float64"):
+            for values in ([], [1], [1, 2, 100]):
+                win = RollingMAD(3, dtype=dtype)
+                win.extend(values)
+                for copier in (copy.copy, copy.deepcopy):
+                    with self.assertRaisesRegex(TypeError, "cannot be copied"):
+                        copier(win)
+        # No large allocation during warm-up, on any implementation.
+        for dtype in ("int16", "int64", "float64"):
+            self.assertIsNone(RollingMAD(2**31 - 1, dtype=dtype).push(1))
 
 
 if __name__ == "__main__":

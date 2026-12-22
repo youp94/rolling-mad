@@ -1,0 +1,60 @@
+name: Continuous integration
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15]
+        python: ['3.9', '3.12', '3.14']
+        exclude:
+          - os: ubuntu-latest
+            python: '3.9'
+        include:
+          # Python 3.9 predates the Ubuntu 26.04 hosted runner.
+          - os: ubuntu-22.04
+            python: '3.9'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python tools/generate_header.py --check
+      - run: python -m pip install .
+      - run: python -I tests/test_package.py
+      - run: python -I examples/streaming.py
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify standalone header and native correctness
+        run: |
+          mkdir -p build/standalone
+          cp rolling_mad.hpp build/standalone/
+          g++ -std=c++17 -O2 -Wall -Wextra -Ibuild/standalone tests/verify.cpp -o build/verify
+          ./build/verify
+      - name: Performance smoke test
+        run: |
+          g++ -std=c++17 -O3 -I. benchmarks/bench.cpp -o build/bench
+          python benchmarks/prepare_inputs.py build/inputs
+          ./build/bench build/inputs/sqlite_bursts.i16 > build/performance.csv
+          cat build/performance.csv
+          python benchmarks/check_performance.py build/performance.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance
+          path: build/performance.csv
