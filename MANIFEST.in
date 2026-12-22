@@ -1,3 +1,8 @@
 include rolling_mad.hpp
 include src/native/ordered_window.hpp
 include tests/test_package.py
+recursive-include src/native/core *.hpp
+include tools/generate_header.py
+include examples/streaming.py
+include CHANGELOG.md CONTRIBUTING.md
+include benchmarks/held_out_speedups.svg
